@@ -13,7 +13,7 @@ User = get_user_model()
 
 
 def get_posts(posts=Post.objects, only_published=True, with_counts=True):
-    """Посты со связанными объектами, фильтром публикации и счётчиком."""
+    """Посты с автором/категорией/местом, фильтром и числом комментариев."""
     posts = posts.select_related('author', 'category', 'location')
     if only_published:
         posts = posts.filter(
@@ -29,16 +29,19 @@ def get_posts(posts=Post.objects, only_published=True, with_counts=True):
 
 
 def paginate(request, posts):
+    """Возвращает нужную страницу (по 10 постов)."""
     paginator = Paginator(posts, POSTS_BY_PAGE)
     return paginator.get_page(request.GET.get('page'))
 
 
+# Главная страница.
 def index(request):
     return render(request, 'blog/index.html', {
         'page_obj': paginate(request, get_posts()),
     })
 
 
+# Посты одной категории.
 def category_posts(request, category_slug):
     category = get_object_or_404(
         Category, slug=category_slug, is_published=True
@@ -49,8 +52,10 @@ def category_posts(request, category_slug):
     })
 
 
+# Страница пользователя.
 def profile(request, username):
     author = get_object_or_404(User, username=username)
+    # Автор видит все свои посты, остальные — только опубликованные.
     posts = get_posts(
         author.posts, only_published=request.user != author
     )
@@ -60,6 +65,7 @@ def profile(request, username):
     })
 
 
+# Редактирование своего профиля.
 @login_required
 def edit_profile(request):
     form = UserEditForm(request.POST or None, instance=request.user)
@@ -69,10 +75,12 @@ def edit_profile(request):
     return render(request, 'blog/user.html', {'form': form})
 
 
+# Страница поста с комментариями.
 def post_detail(request, post_id):
     post = get_object_or_404(
         get_posts(only_published=False, with_counts=False), id=post_id
     )
+    # Чужой неопубликованный пост — 404.
     if post.author != request.user:
         post = get_object_or_404(get_posts(with_counts=False), id=post_id)
     return render(request, 'blog/detail.html', {
@@ -82,17 +90,19 @@ def post_detail(request, post_id):
     })
 
 
+# Создание поста.
 @login_required
 def create_post(request):
     form = PostForm(request.POST or None, files=request.FILES or None)
     if form.is_valid():
-        post = form.save(commit=False)
+        post = form.save(commit=False)  # пока не в базе
         post.author = request.user
         post.save()
         return redirect('blog:profile', request.user.username)
     return render(request, 'blog/create.html', {'form': form})
 
 
+# Редактирование поста (только автор).
 @login_required
 def edit_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -107,6 +117,7 @@ def edit_post(request, post_id):
     return render(request, 'blog/create.html', {'form': form})
 
 
+# Удаление поста (только автор, через POST).
 @login_required
 def delete_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -120,6 +131,7 @@ def delete_post(request, post_id):
     })
 
 
+# Добавление комментария.
 @login_required
 def add_comment(request, post_id):
     post = get_object_or_404(get_posts(with_counts=False), id=post_id)
@@ -132,6 +144,7 @@ def add_comment(request, post_id):
     return redirect('blog:post_detail', post_id)
 
 
+# Редактирование комментария (только автор).
 @login_required
 def edit_comment(request, post_id, comment_id):
     comment = get_object_or_404(Comment, id=comment_id, post_id=post_id)
@@ -147,6 +160,7 @@ def edit_comment(request, post_id, comment_id):
     })
 
 
+# Удаление комментария (только автор).
 @login_required
 def delete_comment(request, post_id, comment_id):
     comment = get_object_or_404(Comment, id=comment_id, post_id=post_id)

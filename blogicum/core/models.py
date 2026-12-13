@@ -1,7 +1,7 @@
 from django.db import models
 
 
-# Модель можно вынести в приложение Core либо оставить в приложении Blog.
+# Общие поля для моделей блога.
 class PublishedAndCreatedAt(models.Model):
     is_published = models.BooleanField(
         'Опубликовано',

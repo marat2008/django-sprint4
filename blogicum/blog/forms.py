@@ -6,12 +6,14 @@ from .models import Comment, Post
 User = get_user_model()
 
 
+# Форма поста: автор подставляется во view.
 class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
         exclude = ('author', 'is_published', 'created_at')
         widgets = {
+            # Календарь с выбором даты и времени.
             'pub_date': forms.DateTimeInput(
                 format='%Y-%m-%dT%H:%M',
                 attrs={'type': 'datetime-local'},
@@ -19,6 +21,7 @@ class PostForm(forms.ModelForm):
         }
 
 
+# Форма комментария.
 class CommentForm(forms.ModelForm):
 
     class Meta:
@@ -26,6 +29,7 @@ class CommentForm(forms.ModelForm):
         fields = ('text',)
 
 
+# Редактирование профиля.
 class UserEditForm(forms.ModelForm):
 
     class Meta:

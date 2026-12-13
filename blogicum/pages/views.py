@@ -10,6 +10,7 @@ class RulesView(TemplateView):
     template_name = 'pages/rules.html'
 
 
+# Свои страницы ошибок.
 def page_not_found(request, exception):
     return render(request, 'pages/404.html', status=404)
 
