@@ -41,7 +41,7 @@ def index(request):
     })
 
 
-# Посты одной категории.
+# Посты категории.
 def category_posts(request, category_slug):
     category = get_object_or_404(
         Category, slug=category_slug, is_published=True
@@ -52,10 +52,9 @@ def category_posts(request, category_slug):
     })
 
 
-# Страница пользователя.
 def profile(request, username):
     author = get_object_or_404(User, username=username)
-    # Автор видит все свои посты, остальные — только опубликованные.
+    # Автор видит все свои посты.
     posts = get_posts(
         author.posts, only_published=request.user != author
     )
@@ -65,7 +64,6 @@ def profile(request, username):
     })
 
 
-# Редактирование своего профиля.
 @login_required
 def edit_profile(request):
     form = UserEditForm(request.POST or None, instance=request.user)
@@ -90,7 +88,6 @@ def post_detail(request, post_id):
     })
 
 
-# Создание поста.
 @login_required
 def create_post(request):
     form = PostForm(request.POST or None, files=request.FILES or None)
@@ -102,7 +99,6 @@ def create_post(request):
     return render(request, 'blog/create.html', {'form': form})
 
 
-# Редактирование поста (только автор).
 @login_required
 def edit_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -117,7 +113,6 @@ def edit_post(request, post_id):
     return render(request, 'blog/create.html', {'form': form})
 
 
-# Удаление поста (только автор, через POST).
 @login_required
 def delete_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
@@ -131,7 +126,6 @@ def delete_post(request, post_id):
     })
 
 
-# Добавление комментария.
 @login_required
 def add_comment(request, post_id):
     post = get_object_or_404(get_posts(with_counts=False), id=post_id)
@@ -144,7 +138,6 @@ def add_comment(request, post_id):
     return redirect('blog:post_detail', post_id)
 
 
-# Редактирование комментария (только автор).
 @login_required
 def edit_comment(request, post_id, comment_id):
     comment = get_object_or_404(Comment, id=comment_id, post_id=post_id)
@@ -160,7 +153,6 @@ def edit_comment(request, post_id, comment_id):
     })
 
 
-# Удаление комментария (только автор).
 @login_required
 def delete_comment(request, post_id, comment_id):
     comment = get_object_or_404(Comment, id=comment_id, post_id=post_id)

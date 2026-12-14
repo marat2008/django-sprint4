@@ -76,7 +76,6 @@ class Post(PublishedAndCreatedAt):
         return self.title[:STR_LENGTH]
 
 
-# Комментарий к посту.
 class Comment(models.Model):
     text = models.TextField('Текст комментария')
     post = models.ForeignKey(

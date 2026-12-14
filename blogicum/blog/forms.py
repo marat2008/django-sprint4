@@ -6,7 +6,6 @@ from .models import Comment, Post
 User = get_user_model()
 
 
-# Форма поста: автор подставляется во view.
 class PostForm(forms.ModelForm):
 
     class Meta:
