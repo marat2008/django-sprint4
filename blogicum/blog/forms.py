@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from .models import Comment, Post
 
@@ -18,6 +19,12 @@ class PostForm(forms.ModelForm):
                 attrs={'type': 'datetime-local'},
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Новый пост: дата и время подставляются текущие.
+        if not self.instance.pk:
+            self.fields['pub_date'].initial = timezone.now
 
 
 # Форма комментария.
